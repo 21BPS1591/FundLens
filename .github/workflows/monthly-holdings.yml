@@ -1,0 +1,22 @@
+name: Monthly Holdings Fetch
+
+on:
+  schedule:
+    # 02:30 UTC = 08:00 IST, 10th of every month (after AMC disclosures publish)
+    - cron: '30 2 10 * *'
+  workflow_dispatch:
+
+jobs:
+  fetch-holdings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r data-pipeline/requirements.txt
+      - run: python data-pipeline/jobs/fetch_holdings.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
