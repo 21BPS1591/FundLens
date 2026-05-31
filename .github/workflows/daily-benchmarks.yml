@@ -1,0 +1,22 @@
+name: Daily Benchmark Fetch
+
+on:
+  schedule:
+    # 14:00 UTC = 19:30 IST, weekdays only (after NAV fetch)
+    - cron: '0 14 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  fetch-benchmarks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r data-pipeline/requirements.txt
+      - run: python data-pipeline/jobs/fetch_benchmarks.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}

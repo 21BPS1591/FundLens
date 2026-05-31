@@ -1,0 +1,22 @@
+name: Monthly Category Flows
+
+on:
+  schedule:
+    # 03:00 UTC = 08:30 IST, 15th of every month (after AMFI publishes)
+    - cron: '0 3 15 * *'
+  workflow_dispatch:
+
+jobs:
+  fetch-flows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r data-pipeline/requirements.txt
+      - run: python data-pipeline/jobs/fetch_category_flows.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}

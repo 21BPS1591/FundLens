@@ -1,0 +1,22 @@
+name: Daily NAV Fetch
+
+on:
+  schedule:
+    # 13:30 UTC = 19:00 IST, weekdays only
+    - cron: '30 13 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  fetch-nav:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r data-pipeline/requirements.txt
+      - run: python data-pipeline/jobs/fetch_nav.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
