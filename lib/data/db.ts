@@ -500,6 +500,49 @@ export async function getManagers(
   return managers.filter((m) => m.currentSchemes.length > 0)
 }
 
+// --- NFO tracker -----------------------------------------------------------
+
+export interface NfoScheme extends Scheme {
+  sinceLaunchReturn: number | null
+  benchmarkReturn: number | null
+}
+
+/** Funds launched within `monthsWindow` months, with since-launch performance. */
+export async function getNfos(monthsWindow = 36): Promise<NfoScheme[]> {
+  const cutoff = new Date()
+  cutoff.setMonth(cutoff.getMonth() - monthsWindow)
+  const cutoffIso = cutoff.toISOString().slice(0, 10)
+
+  const { data, error } = await db()
+    .from('schemes')
+    .select(SCHEME_SELECT)
+    .gte('launch_date', cutoffIso)
+    .eq('is_active', true)
+    .order('launch_date', { ascending: false })
+  if (error) throw new Error(error.message)
+
+  const out: NfoScheme[] = []
+  for (const row of data ?? []) {
+    const scheme = mapScheme(row as SchemeRow)
+    const nav = await navBySchemeId(scheme.id)
+    let sinceLaunchReturn: number | null = null
+    let benchmarkReturn: number | null = null
+    if (nav.length > 1 && nav[0].nav > 0) {
+      sinceLaunchReturn = round(((nav[nav.length - 1].nav - nav[0].nav) / nav[0].nav) * 100)
+      const bench = scheme.benchmark ? await benchmarkSeries(scheme.benchmark, nav[0].date) : []
+      if (bench.length > 1) {
+        const benchMap = new Map(bench.map((p) => [p.date, p.nav]))
+        const aligned = nav.filter((p) => benchMap.has(p.date)).map((p) => benchMap.get(p.date)!)
+        if (aligned.length > 1 && aligned[0] > 0) {
+          benchmarkReturn = round(((aligned[aligned.length - 1] - aligned[0]) / aligned[0]) * 100)
+        }
+      }
+    }
+    out.push({ ...scheme, sinceLaunchReturn, benchmarkReturn })
+  }
+  return out
+}
+
 // --- Category AUM flows ----------------------------------------------------
 
 export async function getCategoryFlows(): Promise<import('@/lib/types').CategoryFlow[]> {

@@ -317,6 +317,13 @@ export async function getCategoryFlows(): Promise<import('@/lib/types').Category
   return []
 }
 
+export async function getNfos(
+  monthsWindow = 36,
+): Promise<import('@/lib/data/db').NfoScheme[]> {
+  if (isSupabaseConfigured()) return db.getNfos(monthsWindow)
+  return []
+}
+
 function round(n: number | null): number {
   if (n == null) return 0
   return Math.round(n * 100) / 100

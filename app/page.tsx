@@ -10,7 +10,8 @@ const FEATURES = [
   { href: '/fund-houses', title: 'Fund Houses', desc: 'AMC dashboards: tracked AUM, categories, and fund managers.' },
   { href: '/managers', title: 'Fund Managers', desc: 'Manager profiles, career timelines, and head-to-head comparison.' },
   { href: '/etf', title: 'Index Funds & ETFs', desc: 'Index trackers ranked by tracking error, expense ratio, and AUM.' },
-  { href: '/market/flows', title: 'Market Intelligence', desc: 'Year-by-year category performance heatmap showing cyclicality.' },
+  { href: '/nfo', title: 'NFO Tracker', desc: 'Recently launched funds and how they’ve performed since inception.' },
+  { href: '/market/flows', title: 'Market Intelligence', desc: 'Category performance heatmap and monthly net flows by category.' },
   { href: '/tools', title: 'Calculators', desc: 'SIP XIRR, expense impact, swap simulator, and ELSS lock-in tools.' },
 ]
 
